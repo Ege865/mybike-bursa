@@ -39,4 +39,4 @@ Statik site (HTML + CSS + JS), derleme adımı yok. Herhangi bir sunucuya olduğ
 
 ## Yayın (GitHub Pages)
 - Site GitHub Pages ile yayınlanır; `main` dalına her gönderimde otomatik güncellenir.
-- Adres: https://ege865.github.io/mybike-bursa/ (alan adı bağlanınca mybikes.com.tr)
+- Adres: https://www.mybikestore.com.tr/ (GitHub Pages; DNS Natro'da: 4 A kaydı 185.199.108-111.153, www CNAME ege865.github.io)

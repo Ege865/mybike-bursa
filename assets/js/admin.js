@@ -111,7 +111,7 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-  const PAGE_NAMES = { index: "Ana sayfa", magaza: "Mağaza", urun: "Ürün sayfaları", atolye: "Atölye", sss: "SSS", rehber: "Rehber", "kvkk-aydinlatma": "KVKK metni", "gizlilik-cerez": "Gizlilik ve çerez" };
+  const PAGE_NAMES = { index: "Ana sayfa", magaza: "Mağaza", urun: "Ürün sayfaları", atolye: "Atölye", sss: "SSS", rehber: "Rehber", egitim: "Sürüş eğitimi", "kvkk-aydinlatma": "KVKK metni", "gizlilik-cerez": "Gizlilik ve çerez" };
   function periods() {
     const t = new Date(); t.setHours(0, 0, 0, 0);
     return {
@@ -193,7 +193,7 @@
       <div class="a-card">
         <h2>WhatsApp talepleri</h2>
         <div class="a-funnel">
-          ${[["Sipariş (sepetten)", T.wa_order], ["Servis randevusu", T.wa_appointment], ["Soru / bilgi", T.wa_contact]].map(([l, n]) => `
+          ${[["Sipariş (sepetten)", T.wa_order], ["Servis randevusu", T.wa_appointment], ["Eğitim başvurusu", T.wa_training || 0], ["Soru / bilgi", T.wa_contact]].map(([l, n]) => `
             <div><span>${l}</span><b>${num(n)} kişi</b><i style="--w:${pctN(n)}%"></i><small>Ziyaretçilerin %${pct(n)}'i</small></div>`).join("")}
         </div>
         <p class="note">WhatsApp düğmesine basıp uygulamayı açanlar sayılır; mesajı gerçekten gönderip göndermedikleri siteden görülemez.</p>

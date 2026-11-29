@@ -38,7 +38,12 @@
     });
     if (location.hash) {
       const t = document.querySelector(location.hash);
-      if (t) requestAnimationFrame(() => smoother.scrollTo(t.offsetTop - offset(), false));
+      if (t) {
+        const go = () => smoother.scrollTo(t.offsetTop - offset(), false);
+        requestAnimationFrame(go);
+        // Yazı tipleri ve görseller yüklenince sayfa uzunluğu değişebilir; hedefe yeniden hizala
+        if (document.readyState !== "complete") window.addEventListener("load", () => requestAnimationFrame(go), { once: true });
+      }
     }
 
     // Hero girişi — görünür varsayılandan, üstel yavaşlamayla

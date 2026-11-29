@@ -218,8 +218,8 @@
     <header class="site-header" id="site-header">
       <div class="annc"><div class="wrap">
         <span class="hide-s">Bursa'nın downhill ve enduro atölyesi</span><span class="sep hide-s" aria-hidden="true">·</span>
-        <span class="hide-s">Süspansiyon servisi, set-up ve montaj</span><span class="sep hide-s" aria-hidden="true">·</span>
-        <a href="atolye.html#randevu">Servis randevusu al</a>
+        <a class="hide-s" href="atolye.html#randevu">Servis randevusu al</a><span class="sep hide-s" aria-hidden="true">·</span>
+        <a href="egitim.html"><b>Yeni:</b> Arazide downhill ve enduro eğitimi, başvur</a>
       </div></div>
       <div class="topbar"><div class="wrap">
         <a class="logo" href="index.html" aria-label="My Bike ana sayfa">
@@ -239,7 +239,8 @@
       </div></div>
       <nav class="mainnav" aria-label="Kategoriler"><div class="wrap"><ul style="display:contents">
         ${navItems}
-        <li class="nav-item nav-item--push"><a class="nav-link" href="atolye.html" ${page === "atolye" ? 'aria-current="page"' : ""}>Atölye</a></li>
+        <li class="nav-item nav-item--push"><a class="nav-link" href="egitim.html" ${page === "egitim" ? 'aria-current="page"' : ""}>Eğitim</a></li>
+        <li class="nav-item"><a class="nav-link" href="atolye.html" ${page === "atolye" ? 'aria-current="page"' : ""}>Atölye</a></li>
         <li class="nav-item"><a class="nav-link" href="rehber.html" ${location.pathname.endsWith("rehber.html") ? 'aria-current="page"' : ""}>Rehber</a></li>
         <li class="nav-item"><a class="nav-link" href="sss.html" ${location.pathname.endsWith("sss.html") ? 'aria-current="page"' : ""}>SSS</a></li>
         <li class="nav-item"><a class="nav-link" href="atolye.html#randevu">İletişim</a></li>
@@ -247,6 +248,7 @@
     </header>
     <nav class="mnav" id="mnav" aria-label="Mobil menü">
       ${mItems}
+      <a href="egitim.html">Sürüş eğitimi ${icon("arrow")}</a>
       <a href="atolye.html">Atölye ${icon("arrow")}</a>
       <a href="atolye.html#randevu">Servis randevusu ${icon("arrow")}</a>
       <a href="rehber.html">Beden ve uyumluluk rehberi ${icon("arrow")}</a>
@@ -302,7 +304,7 @@
       </div>
       <div class="foot-bottom"><div class="wrap">
         <span>© ${new Date().getFullYear()} My Bike Bursa. Tüm hakları saklıdır.</span>
-        <span><a class="link" href="kvkk-aydinlatma.html">KVKK Aydınlatma Metni</a> &nbsp;·&nbsp; <a class="link" href="gizlilik-cerez.html">Gizlilik ve Çerez Politikası</a> &nbsp;·&nbsp; <a class="link" href="#" data-consent-open>Çerez tercihleri</a> &nbsp;·&nbsp; <a class="link" href="atolye.html">Hakkımızda</a> &nbsp;·&nbsp; <a class="link" href="rehber.html">Beden ve uyumluluk</a> &nbsp;·&nbsp; <a class="link" href="sss.html">SSS</a> &nbsp;·&nbsp; <a class="link" href="atolye.html#randevu">İletişim</a></span>
+        <span><a class="link" href="kvkk-aydinlatma.html">KVKK Aydınlatma Metni</a> &nbsp;·&nbsp; <a class="link" href="gizlilik-cerez.html">Gizlilik ve Çerez Politikası</a> &nbsp;·&nbsp; <a class="link" href="#" data-consent-open>Çerez tercihleri</a> &nbsp;·&nbsp; <a class="link" href="atolye.html">Hakkımızda</a> &nbsp;·&nbsp; <a class="link" href="egitim.html">Sürüş eğitimi</a> &nbsp;·&nbsp; <a class="link" href="rehber.html">Beden ve uyumluluk</a> &nbsp;·&nbsp; <a class="link" href="sss.html">SSS</a> &nbsp;·&nbsp; <a class="link" href="atolye.html#randevu">İletişim</a></span>
         <span class="credit">Web sitesi tasarımı ve yapımı: <a href="tel:+905550459337">0555 045 93 37</a></span>
       </div></div>
     </footer>`;
@@ -669,6 +671,65 @@
     }
   }
 
+  /* ---------------- Formlar: ortak doğrulama ---------------- */
+  function validateForm(form) {
+    let ok = true;
+    $$(".field", form).forEach((f) => {
+      if (f.hidden) return;
+      const input = $("input, select, textarea", f);
+      const err = $(".err", f);
+      const v = input.type === "checkbox" ? "" : input.value.trim();
+      let msg = "";
+      if (input.type === "checkbox") { if (f.dataset.guardian !== undefined && !input.checked) msg = "Devam etmek için veli onayını işaretleyin."; }
+      else if (input.required && !v) msg = input.tagName === "SELECT" ? "Bir seçenek seçin." : "Bu alanı doldurun.";
+      else if (input.type === "number" && v) {
+        const n = Number(v), min = Number(input.min), max = Number(input.max);
+        if (!Number.isInteger(n) || n < min || n > max) msg = `Yaşı ${min}–${max} arasında bir sayı olarak yazın.`;
+      }
+      else if (input.type === "email" && v && !/^\S+@\S+\.\S+$/.test(v)) msg = "Geçerli bir e-posta yazın, ör. ad@alanadi.com";
+      else if (input.type === "tel" && v && v.replace(/\D/g, "").length < 10) msg = "Telefon numarası en az 10 haneli olmalı.";
+      f.classList.toggle("invalid", !!msg);
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (err) err.textContent = msg;
+      if (msg && ok) { ok = false; input.focus(); }
+    });
+    return ok;
+  }
+
+  /* ---------------- Sayfa: Sürüş eğitimi ---------------- */
+  function renderTraining() {
+    const form = $("#egitim-form");
+    if (!form) return;
+    const age = $("#e-yas", form), guard = $("[data-guardian]", form);
+    const syncGuard = () => { const n = Number(age.value); guard.hidden = !(age.value && n < 18); };
+    age.addEventListener("input", syncGuard);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      syncGuard();
+      if (!validateForm(form)) return;
+      const d = Object.fromEntries(new FormData(form));
+      const lines = [
+        "Merhaba, My Bike sitesinden downhill / enduro sürüş eğitimine başvurmak istiyorum.",
+        "",
+        `Ad soyad: ${d.ad.trim()}`,
+        `Yaş: ${d.yas}`,
+        `Seviye: ${d.seviye}`,
+        `Disiplin: ${d.disiplin}`,
+        `Bisiklet: ${d.bisiklet}`,
+        `Koruma ekipmanı: ${d.koruma}`,
+        `Uygun zaman: ${d.zaman}`
+      ];
+      if (!guard.hidden) lines.push("Veli onayı: Var");
+      if (d.not && d.not.trim()) lines.push("", d.not.trim());
+      const wa = waUrl(lines.join("\n"));
+      const status = $(".form-status", form);
+      if (!wa) { status.textContent = "WhatsApp numarası henüz eklenmedi."; return; }
+      track("wa_training");
+      window.open(wa, "_blank", "noopener");
+      status.textContent = "WhatsApp açıldı. Mesajı gönderdiğinde başvurun bize ulaşır.";
+    });
+  }
+
   /* ---------------- Sayfa: Atölye ---------------- */
   function renderWorkshop() {
     const svcIcons = ["gauge", "sliders", "disc", "droplet", "bike", "clipboard"];
@@ -685,20 +746,7 @@
     if (!form) return;
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      let ok = true;
-      $$(".field", form).forEach((f) => {
-        const input = $("input, select, textarea", f);
-        const err = $(".err", f);
-        let msg = "";
-        if (input.required && !input.value.trim()) msg = "Bu alanı doldurun.";
-        else if (input.type === "email" && input.value && !/^\S+@\S+\.\S+$/.test(input.value)) msg = "Geçerli bir e-posta yazın, ör. ad@alanadi.com";
-        else if (input.type === "tel" && input.value && input.value.replace(/\D/g, "").length < 10) msg = "Telefon numarası en az 10 haneli olmalı.";
-        f.classList.toggle("invalid", !!msg);
-        input.setAttribute("aria-invalid", msg ? "true" : "false");
-        if (err) err.textContent = msg;
-        if (msg && ok) { ok = false; input.focus(); }
-      });
-      if (!ok) return;
+      if (!validateForm(form)) return;
       const d = Object.fromEntries(new FormData(form));
       const text = `Merhaba, My Bike sitesinden servis randevusu istiyorum.\n\nAd: ${d.ad}\nHizmet: ${d.hizmet}\nBisiklet: ${d.bisiklet || "-"}` + (d.mesaj ? `\n\n${d.mesaj}` : "");
       const wa = waUrl(text);
@@ -720,7 +768,9 @@
 
   renderHeader();
   renderFooter();
+  $$("[data-icon]").forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
   hydratePlaceholders();
+  if (page === "egitim") renderTraining();
   fillContact();
   // data-wa="mesaj" taşıyan bağlantılar WhatsApp'ı hazır mesajla açar
   $$("[data-wa]").forEach((a) => { a.href = waUrl(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
